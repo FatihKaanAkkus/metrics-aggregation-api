@@ -1,0 +1,1 @@
+DROP MATERIALIZED VIEW IF EXISTS metrics.mv_events_to_hourly;

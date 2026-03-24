@@ -1,0 +1,70 @@
+services:
+  server:
+    build: .
+    environment:
+      - PORT=3333
+      - REDIS_ADDR=redis:6379
+      - CLICKHOUSE_ADDR=clickhouse:9000
+      - CLICKHOUSE_DB=metrics
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASS=password
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.metrics-api.rule=PathPrefix(\"/\")"
+      - "traefik.http.routers.metrics-api.entrypoints=web"
+      - "traefik.http.services.metrics-api.loadbalancer.server.port=3333"
+    depends_on:
+      - redis
+      - clickhouse
+    networks:
+      - metrics_network
+
+  redis:
+    image: redis:8-alpine
+    container_name: metrics-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    networks:
+      - metrics_network
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.1
+    container_name: metrics-clickhouse
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    environment:
+      - CLICKHOUSE_DB=metrics
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=password
+    networks:
+      - metrics_network
+
+  traefik:
+    image: traefik:v3.6
+    container_name: metrics-traefik
+    command:
+      - "--api.insecure=true" # TODO: Remove in production
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--metrics.prometheus=true"
+      - "--tracing=true"
+      - "--api.dashboard=true"
+      - "--providers.file.directory=/etc/traefik/dynamic"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./deploy/traefik/dynamic.yml:/etc/traefik/dynamic/dynamic.yml:ro
+    networks:
+      - metrics_network
+
+volumes:
+  redis-data:
+  clickhouse-data:
+
+networks:
+  metrics_network:
+    driver: bridge

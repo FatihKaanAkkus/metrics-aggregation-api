@@ -1,0 +1,34 @@
+services:
+  redis:
+    image: redis:8-alpine
+    container_name: metrics-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - metrics_network
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.1
+    container_name: metrics-clickhouse
+    ports:
+      - "9000:9000"
+      - "8123:8123"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    environment:
+      - CLICKHOUSE_DB=metrics
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=password
+    networks:
+      - metrics_network
+
+volumes:
+  redis-data:
+  clickhouse-data:
+
+networks:
+  metrics_network:
+    driver: bridge

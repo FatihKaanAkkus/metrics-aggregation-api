@@ -1,0 +1,37 @@
+
+### Ingest Event Example
+# @name IngestEventProductView
+
+# curl -X POST http://localhost:3333/events \
+# -H "Content-Type: application/json" \
+# -d '{
+#   "event_name": "product_view",
+#   "channel": "web",
+#   "campaign_id": "cmp_987",
+#   "user_id": "user_123",
+#   "timestamp": 1723475612,
+#   "tags": ["electronics","homepage","flash_sale"],
+#   "metadata": {
+#     "product_id": "prod-789",
+#     "price": 129.99,
+#     "currency": "TRY",
+#     "referrer": "google"
+#   }
+# }'
+
+curl -X POST http://localhost/events \
+-H "Content-Type: application/json" \
+-d '{
+  "event_name": "product_view",
+  "channel": "web",
+  "campaign_id": "cmp_987",
+  "user_id": "user_123",
+  "timestamp": 1723475614,
+  "tags": ["electronics","homepage","flash_sale"],
+  "metadata": {
+    "product_id": "prod-789",
+    "price": 129.99,
+    "currency": "TRY",
+    "referrer": "google"
+  }
+}'

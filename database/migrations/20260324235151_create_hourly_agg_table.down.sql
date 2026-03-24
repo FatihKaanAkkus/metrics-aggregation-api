@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS metrics.hourly_agg;

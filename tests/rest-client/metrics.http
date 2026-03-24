@@ -1,0 +1,6 @@
+
+### Test Metrics Aggregation
+# @name TestMetricsAggregation
+
+# curl "http://localhost:3333/metrics?event_name=product_view&from=2026-03-24T00:00:00Z&to=2026-03-26T00:00:00Z&group_by=channel&uniq=exact&limit=100"
+curl "http://localhost/metrics?event_name=product_view&from=2026-03-24T00:00:00Z&to=2026-03-26T00:00:00Z&group_by=channel&uniq=exact&limit=100"
